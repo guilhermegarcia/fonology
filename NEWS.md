@@ -1,3 +1,13 @@
+# Fonology (development version)
+
+## Bug fixes
+
+- `syllable()` now treats the precomposed nasal vowels ĩ, ẽ, ũ and ỹ (one code
+  point each) as nuclei, as it already did for ã and õ and for any vowel followed
+  by a combining tilde. Before, a syllable such as `ʃĩ` typed or pasted with the
+  precomposed ĩ came back as onset `ʃĩ`, nucleus `NA` and coda `ʃĩ`. `ipa()` writes
+  the combining form, so transcriptions made by Fonology were not affected.
+
 # Fonology 1.10.0
 
 `maxent()` now returns an object of class `maxent_fit`. It is still the same

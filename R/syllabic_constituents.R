@@ -25,7 +25,8 @@ syllable <- function(syl = "", const = "nucleus", glides_as_onsets = FALSE, glid
   # Inventory:
   nuclei <- c(
     "a", "e", "i", "o", "u",
-    "\u00f5", "\u00e3",
+    # Nasal vowels written as one code point (precomposed); vowel + U+0303 is added below.
+    "\u00f5", "\u00e3", "\u0129", "\u1ebd", "\u0169", "\u1ef9",
     "y", "\u0268", "\u0289", "\u026f",
     "\u026a", "\u028f", "\u028a",
     "\u00f8", "\u0258", "\u0259", "\u0275", "\u0264",
