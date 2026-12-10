@@ -1,4 +1,4 @@
-# Fonology (development version)
+# Fonology 1.10.1
 
 ## Bug fixes
 
