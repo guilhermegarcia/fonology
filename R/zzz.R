@@ -48,7 +48,7 @@
       "*" = "Transcribe: {.code ipa(\"fonologia\", lg = \"pt\")}",
       "*" = "Features: {.code getFeat(c(\"i\", \"u\"), lg = \"pt\")}",
       "*" = "Cite: {.run citation(\"Fonology\")}",
-      "*" = "Learn more: {.url gdgarcia.ca/fonology}"
+      "*" = "Learn more: {.url https://gdgarcia.ca/fonology}"
     ))
     if (n_user > 0L) {
       cli::cli_text("")

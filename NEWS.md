@@ -7,6 +7,8 @@
   by a combining tilde. Before, a syllable such as `ʃĩ` typed or pasted with the
   precomposed ĩ came back as onset `ʃĩ`, nucleus `NA` and coda `ʃĩ`. `ipa()` writes
   the combining form, so transcriptions made by Fonology were not affected.
+- The startup message's "Learn more" link now includes `https://`, so terminals
+  that support hyperlinks can open it.
 
 # Fonology 1.10.0
 
