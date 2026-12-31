@@ -8,6 +8,44 @@
   stringr::str_remove_all(x, "\\*")
 }
 
+#' Remove invisible characters and compose accents and ligatures
+#'
+#' Text copied from a PDF or a web page can carry characters nobody sees: soft
+#' hyphens, zero-width spaces and joiners, direction marks, byte-order marks,
+#' the variation selectors that follow an emoji.
+#' It can also spell one letter as two code points (e + U+0301) or two letters
+#' as one (the fi ligature, U+FB01). No lexicon key has any of these, so the
+#' word would miss its entry and the fallback rules would transcribe the
+#' leftovers.
+#' @param x A character vector with orthographic text
+#' @return The same vector (names included), in NFC and without those characters
+#' @noRd
+.clean_unicode <- function(x) {
+  out <- as.character(x) |>
+    stringr::str_remove_all(
+      "[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufe00-\ufe0f\ufeff]"
+    ) |>
+    stringi::stri_replace_all_fixed(
+      c("\ufb00", "\ufb01", "\ufb02", "\ufb03", "\ufb04", "\ufb05", "\ufb06"),
+      c("ff", "fi", "fl", "ffi", "ffl", "st", "st"),
+      vectorize_all = FALSE
+    ) |>
+    stringi::stri_trans_nfc()
+  names(out) <- names(x)
+  out
+}
+
+#' Tell words from what is left of punctuation, numbers and symbols
+#'
+#' Unicode also counts the stress marks and the ordinal signs (U+00BA, U+00AA)
+#' as letters, so they are left out: neither makes a word by itself.
+#' @param x A character vector, orthographic or phonemic
+#' @return A logical vector, \code{NA} where \code{x} is \code{NA}
+#' @noRd
+.has_letter <- function(x) {
+  stringr::str_detect(x, "(?![\u02c8\u02cc\u00ba\u00aa])\\p{L}")
+}
+
 #' Validate Portuguese broad transcriptions
 #'
 #' The Portuguese narrow pass introduces reduced vowels, affricates, regional

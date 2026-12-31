@@ -15,7 +15,9 @@ ipa(word, lg = "Portuguese", narrow = FALSE)
 Narrow transcription is only available for Portuguese inputs and will be ignored for other languages}
 }
 \value{
-The phonemic transcription for the string in question
+The phonemic transcription for the string in question, or \code{NA}
+  if there is nothing to transcribe: a number, punctuation or a symbol by
+  itself, or a lone silent letter (\emph{h} in Portuguese and Spanish)
 }
 \description{
 Given a string, the function returns its IPA transcription with stress and

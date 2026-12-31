@@ -1,7 +1,7 @@
 Package: Fonology
 Type: Package
 Title: Phonological Analysis in R
-Version: 1.10.1
+Version: 1.10.2
 Authors@R: c(
     person(given = c("Guilherme", "D."), family = "Garcia",
            role = c("aut", "cre", "cph"),
@@ -45,4 +45,4 @@ Imports:
     tidyr,
     utils
 URL: https://gdgarcia.ca/fonology
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

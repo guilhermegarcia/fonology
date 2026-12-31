@@ -1,3 +1,32 @@
+# Fonology 1.10.2
+
+## Bug fixes
+
+- `ipa()` looks up English contractions and possessives with their apostrophe.
+  Before, the apostrophe was deleted first, so `we'll` came out as `ˈwɛl` (*well*),
+  `I'll` as `ˈɪl` (*ill*) and `we're` as `ˈwɝ` (*were*), with no `*`. They are now
+  `ˈwil`, `ˈaɪl` and `ˈwiɹ`. The transcriptions of 4,567 forms spelled with an
+  apostrophe change; no other entry does, in any language. In running text, use
+  `cleanText(apostrophe = "keep")` for English, as for French and Italian: the
+  default still deletes apostrophes.
+- `ipa()` and `cleanText()` accept text copied from PDFs and web pages. Soft
+  hyphens, zero-width characters and byte-order marks are removed, ligatures (*fi*
+  or *fl* as a single character) are split, and accents typed as separate combining
+  marks are composed. Before, such words missed the lexicon and the extra
+  characters leaked into the transcription: *coração* typed with combining marks
+  came out as `ko.ˈɾa.ção*`.
+- `cleanText()` returns only tokens with at least one letter. Before, each asterisk
+  of a scene break (`* * *`) counted as a word, and so did a lone `€`, `+` or emoji:
+  `ipa()` then transcribed them as `ˈ*` or `ˈ€*`.
+- `cleanText()` removes symbols and superscript numbers next to a word, and the
+  ordinal sign of *1º* and *2.ª*. Before, a footnote number made the lexicon miss its
+  word: *casa¹* came out as `ka.za.¹*`, and is now `ˈka.za`. The `*` that marks a
+  fallback transcription stays, and so do IPA symbols such as `˞` and the symbols
+  *m²* and *m³*, which are in the French lexicon.
+- `ipa()` returns `NA` when there is nothing to transcribe: punctuation or a symbol
+  by itself, or a lone *h* in Portuguese and Spanish. Before, only English did; the
+  other languages returned a bare `ˈ*` (`*` in French), or the symbol itself (`ˈ€*`).
+
 # Fonology 1.10.1
 
 ## Bug fixes

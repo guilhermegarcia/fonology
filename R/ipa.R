@@ -7,13 +7,16 @@
 #' @param narrow Boolean. Whether a narrow transcription is desired (default is \code{FALSE})
 #' Narrow transcription is only available for Portuguese inputs and will be ignored for other languages
 #' @param lg Language. Currently, Portuguese (\code{pt}), French (\code{fr}), Spanish (\code{sp}), Italian (\code{it}), or English (\code{en}) are supported
-#' @return The phonemic transcription for the string in question
+#' @return The phonemic transcription for the string in question, or \code{NA}
+#'   if there is nothing to transcribe: a number, punctuation or a symbol by
+#'   itself, or a lone silent letter (\emph{h} in Portuguese and Spanish)
 #' @examples
 #' ipa(word = "palado")
 #' @export
 
 ipa <- function(word, lg = "Portuguese", narrow = FALSE) {
-  word <- stringr::str_replace_all(word, "\\n", "")
+  word <- .clean_unicode(word) |>
+    stringr::str_replace_all("\\n", "")
   empty <- stringr::str_squish(word) == ""
 
   if (stringr::str_to_lower(lg) %in% c("pt", "portuguese")) {
@@ -40,6 +43,8 @@ ipa <- function(word, lg = "Portuguese", narrow = FALSE) {
   }
 
   output <- unname(output)
+  # Nothing was transcribed: the fallback rules return a bare stress mark.
+  output[which(!.has_letter(output))] <- NA
   output[empty] <- ""
   return(output)
 }

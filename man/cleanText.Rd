@@ -28,17 +28,17 @@ not always what you want.}
 }
 \value{
 A character vector of cleaned tokens, with no \code{NA} and no
-  empty strings
+  element without a letter
 }
 \description{
 Given a string or a vector of strings, the function tokenizes on whitespace
-and then strips punctuation, digits, stress marks and case, returning a
-vector of cleaned tokens.
+and then strips punctuation, symbols, numbers, stress marks and case,
+returning a vector of cleaned tokens.
 }
 \details{
 The return value is a vector of tokens, so it is generally \emph{not} the
 same length as the input: a hyphenated form may yield two tokens and an
-empty or punctuation-only element yields none. Do not call this function
+element without letters yields none. Do not call this function
 inside \code{dplyr::mutate()} on a word-list column, where a changed length
 is silently recycled against the other columns.
 }
@@ -66,11 +66,32 @@ the choice is the caller's:
 \section{Apostrophes}{
 
 French and Italian elide function words before a vowel (\emph{l'homme},
-\emph{dell'acqua}). \code{"remove"} (default) deletes the apostrophe, which
-turns those forms into out-of-vocabulary strings such as \code{"lhomme"}.
-\code{"keep"} preserves a word-internal apostrophe, normalized to the straight form,
-so that \code{ipa()} can transcribe the clitic and its host separately. Use
-it for French and Italian text.
+\emph{dell'acqua}), and English contracts them (\emph{we'll}). \code{"remove"}
+(default) deletes the apostrophe, which turns those forms into
+out-of-vocabulary strings such as \code{"lhomme"}, or into other words, such
+as \code{"well"}. \code{"keep"} preserves a word-internal apostrophe,
+normalized to the straight form, so that \code{ipa()} can find the
+contraction, or transcribe the clitic and its host separately. Use it for
+English, French and Italian text.
+}
+
+\section{Symbols and numbers}{
+
+Every token has at least one letter, so a scene break (\code{* * *}), a bullet
+or a currency sign yields nothing. Superscript numbers are removed, which
+lets \code{ipa()} find a word that carries a footnote number, and so is the
+ordinal sign that follows a digit. Three things stay: an asterisk next to a
+word, because it marks a fallback transcription; the symbols of the IPA, such
+as the rhotic hook and the tone letters; and the superscript of the square
+and cubic metre symbols, which have their own entries in the French lexicon.
+}
+
+\section{Invisible characters}{
+
+Soft hyphens, zero-width characters and byte-order marks are removed,
+ligatures (\emph{fi} or \emph{fl} as a single character) are split, and
+accents typed as separate combining marks are composed, so that text copied
+from a PDF or a web page matches the lexicons.
 }
 
 \examples{
@@ -79,4 +100,5 @@ cleanText(text = "guarda-chuva")
 cleanText(text = "guarda-chuva", hyphen = "join")
 cleanText(text = "diz-me", clitics = TRUE)
 cleanText(text = "l'homme", apostrophe = "keep")
+cleanText(text = "We'll see", apostrophe = "keep")
 }

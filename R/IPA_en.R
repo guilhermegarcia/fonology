@@ -482,6 +482,8 @@ ipa_en <- function(word = "hospital") {
   en_ipa_lex <- .lex("en_ipa_lex")
   en_lex <- .get_pkg_data("en_lex")
 
+  raw <- stringr::str_replace_all(stringr::str_to_lower(word), "\u2019", "'")
+
   wd <- stringr::str_to_lower(word)
   has_digit <- stringr::str_detect(wd, "\\d")
   empty <- stringr::str_squish(wd) == ""
@@ -516,6 +518,22 @@ ipa_en <- function(word = "hospital") {
 
   if (any(ipa_override)) {
     out[ipa_override] <- unname(en_ipa_lex[wd[ipa_override]])
+  }
+
+  # Contractions and possessives are listed with their apostrophe (we'll,
+  # she'd, ma'am). wd has lost it and often spells another word (well, shed),
+  # so an entry for the raw form wins.
+  has_apostrophe <- !is.na(wd) & raw != wd
+  lex_apostrophe <- has_apostrophe & raw %in% en_lex$word
+  if (any(lex_apostrophe)) {
+    lex_default <- .get_en_default_lex()
+    idx <- match(raw[lex_apostrophe], lex_default$word)
+    out[lex_apostrophe] <- lex_default$ipa_syll[idx]
+  }
+
+  override_apostrophe <- has_apostrophe & raw %in% names(en_ipa_lex)
+  if (any(override_apostrophe)) {
+    out[override_apostrophe] <- unname(en_ipa_lex[raw[override_apostrophe]])
   }
 
   out[empty] <- ""
