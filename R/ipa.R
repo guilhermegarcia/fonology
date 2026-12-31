@@ -43,8 +43,12 @@ ipa <- function(word, lg = "Portuguese", narrow = FALSE) {
   }
 
   output <- unname(output)
-  # Nothing was transcribed: the fallback rules return a bare stress mark.
-  output[which(!.has_letter(output))] <- NA
+  # Nothing was transcribed: the fallback rules return a bare stress mark. And a
+  # superscript number or a degree sign can be looked up (the French symbols for
+  # square metre and number) but not transcribed by rule.
+  symbol <- stringr::str_detect(word, "[\\p{N}\u00b0]") &
+    stringr::str_detect(output, "\\*")
+  output[which(!.has_letter(output) | symbol)] <- NA
   output[empty] <- ""
   return(output)
 }

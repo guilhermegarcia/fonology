@@ -1,3 +1,44 @@
+# Fonology 1.11.0
+
+`cleanText()` now decides whether a token is a word before cleaning it. Before, it
+deleted numbers, periods and symbols from any token and kept the rest, which was
+often another word: *19th* became *th*, which `ipa()` read as `ˈti.ˈeɪtʃ`, *U.S.*
+became *us* and *and/or* became *andor*. Many of these had no `*`, so nothing
+showed that they were wrong. Expect different counts when you clean a text again:
+0.06% to 1.4% of the tokens changed in the novels and Wikipedia articles used for
+testing. `ipa()` gives the same transcription for every entry of the five lexicons.
+
+## Changes to `cleanText()`
+
+- What is not a word is dropped whole:
+  - anything with a number (*19th*, *1er*, *1990s*, *10h30*, *MP3*, *CO2*, *L2*,
+    *n=10*) and Roman ordinals (*XIXe*). A note number next to a word is still
+    removed and the word kept: *casa1* and *casa¹* are `casa`. Roman numerals stay,
+    because many are also words;
+  - amounts of money (*US$5*, *R$*) and degrees (*°C*);
+  - web and e-mail addresses;
+  - abbreviations with periods or an ordinal sign (*U.S.*, *e.g.*, *a.C.*, *n.º*),
+    and one letter with a period (*M.*, *J.*, *p.*). In a French novel, *M.*
+    (*Monsieur*) counted 639 times as a word `m`. Longer abbreviations stay, because
+    they look like the last word of a sentence (*etc.*, *Dr.*).
+- Words written together are separated: *and/or*, *well--and*, *casa,mas*,
+  *fim.Depois*. A period between lowercase letters still joins, because it is also a
+  syllable boundary: `ka.za` is `kaza`.
+- `aluno(a)` is `aluno`, no longer `alunoa`. Other brackets inside a word are
+  removed, as before: `menino(s)` is `meninos`.
+- With `hyphen = "join"` or `"keep"`, only hyphens count. A dash (*north–south*) or a
+  double hyphen always separates words, and each side of a hyphen is cleaned by
+  itself: *COVID-19* is `covid`, no longer `covid-`.
+- `clitics = TRUE` also works in capitals and before punctuation: *viu-o.* is `viu`.
+- `apostrophe = "keep"` accepts the characters often typed for an apostrophe, such as
+  the acute accent in *l´homme*.
+
+## Bug fixes
+
+- `ipa()` returns `NA` for a token with a superscript number or a degree sign that is
+  not in the lexicon, as it does for other numbers. Only the French lexicon has some
+  (*m²*, *m³*, *n°*). Before, *m²* came out as `ˈm²*` in Portuguese.
+
 # Fonology 1.10.2
 
 ## Bug fixes

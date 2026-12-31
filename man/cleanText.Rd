@@ -14,8 +14,8 @@ cleanText(
 \arguments{
 \item{text}{A string, or a vector of strings already split into words}
 
-\item{hyphen}{How to treat hyphens and dashes: \code{"split"} (default),
-\code{"join"} or \code{"keep"}. See the Hyphens section.}
+\item{hyphen}{How to treat hyphens: \code{"split"} (default), \code{"join"}
+or \code{"keep"}. See the Hyphens section.}
 
 \item{clitics}{If \code{TRUE}, remove a hyphenated Portuguese enclitic
 before hyphens are handled, so \code{"diz-me"} yields \code{"diz"}
@@ -31,9 +31,9 @@ A character vector of cleaned tokens, with no \code{NA} and no
   element without a letter
 }
 \description{
-Given a string or a vector of strings, the function tokenizes on whitespace
-and then strips punctuation, symbols, numbers, stress marks and case,
-returning a vector of cleaned tokens.
+Given a string or a vector of strings, the function splits it into words,
+drops what is not a word (numbers, web addresses, abbreviations) and strips
+punctuation, symbols, stress marks and case.
 }
 \details{
 The return value is a vector of tokens, so it is generally \emph{not} the
@@ -42,6 +42,46 @@ element without letters yields none. Do not call this function
 inside \code{dplyr::mutate()} on a word-list column, where a changed length
 is silently recycled against the other columns.
 }
+\section{What is not a word}{
+
+These tokens are dropped whole. Removing only their digits or periods would
+leave another word behind (\emph{th}, \emph{co}, \emph{us}), which
+\code{ipa()} would transcribe.
+
+\itemize{
+  \item Anything with a number: \code{19th}, \code{1er}, \code{1990s},
+    \code{10h30}, \code{MP3}, \code{CO2}, \code{L2}, \code{n=10}. The
+    exception is a note number next to a word (\code{casa1}, or with a
+    superscript 1), where only the number is removed.
+  \item Roman ordinals: \code{XIXe}, \code{Ier}. Other Roman numerals stay,
+    because many are also words (\emph{vi}, \emph{di}, \emph{mix}) and the
+    English lexicon has \emph{II}, \emph{III} and \emph{IV}.
+  \item Amounts of money (\code{US$5}, \code{R$}) and the letter after a
+    degree sign (C for Celsius).
+  \item Web and e-mail addresses.
+  \item Abbreviations with periods or an ordinal sign: \code{U.S.},
+    \code{e.g.}, \code{a.C.}, and one letter with a period: \code{M.},
+    \code{p.} Longer ones look like the last word of a sentence and stay:
+    \code{etc.}, \code{Dr.}
+  \item Whatever has no letter: a scene break (\code{* * *}), a bullet.
+}
+
+Some symbols stay: an asterisk next to a word, because it marks a fallback
+transcription; the symbols of the IPA, such as the rhotic hook and the tone
+letters; and three that the French lexicon can read, those for square metre,
+cubic metre and number (an \emph{n} with a degree sign).
+}
+
+\section{Words written together}{
+
+A slash, a long dash, or punctuation with no space after it separates words:
+\code{and/or}, \code{well--and} and \code{fim.Depois} are two tokens each. A
+single period or colon only does so before a capitalized word, because it is
+also a syllable boundary (\code{ka.za}) and a length mark. Brackets inside a
+word are removed (\code{menino(s)}), except around a gender ending:
+\code{aluno(a)} is \code{"aluno"}.
+}
+
 \section{Hyphens}{
 
 Hyphenated words in Portuguese fall into classes that call for different
@@ -75,17 +115,6 @@ contraction, or transcribe the clitic and its host separately. Use it for
 English, French and Italian text.
 }
 
-\section{Symbols and numbers}{
-
-Every token has at least one letter, so a scene break (\code{* * *}), a bullet
-or a currency sign yields nothing. Superscript numbers are removed, which
-lets \code{ipa()} find a word that carries a footnote number, and so is the
-ordinal sign that follows a digit. Three things stay: an asterisk next to a
-word, because it marks a fallback transcription; the symbols of the IPA, such
-as the rhotic hook and the tone letters; and the superscript of the square
-and cubic metre symbols, which have their own entries in the French lexicon.
-}
-
 \section{Invisible characters}{
 
 Soft hyphens, zero-width characters and byte-order marks are removed,
@@ -101,4 +130,5 @@ cleanText(text = "guarda-chuva", hyphen = "join")
 cleanText(text = "diz-me", clitics = TRUE)
 cleanText(text = "l'homme", apostrophe = "keep")
 cleanText(text = "We'll see", apostrophe = "keep")
+cleanText(text = "In the 19th century, and/or later (e.g. the 1990s).")
 }
